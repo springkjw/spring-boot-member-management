@@ -1,0 +1,29 @@
+# Gradle
+.gradle/
+build/
+
+# Local runtime config
+.env
+.env.*
+src/main/resources/application-local.yml
+
+# Sensitive key material
+*.jks
+*.p12
+*.pem
+*.key
+
+# Logs
+*.log
+logs/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
