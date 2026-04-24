@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import jakarta.persistence.EntityManager;
 
+import com.example.membermanagement.adapter.out.persistence.member.MemberJpaEntity;
+import com.example.membermanagement.adapter.out.persistence.member.MemberJpaRepository;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -29,7 +32,7 @@ class MemberRepositoryTest {
     static MySQLContainer<?> mysql = new MySQLContainer<>("mysql:8.0");
 
     @Autowired
-    private MemberRepository memberRepository;
+    private MemberJpaRepository memberRepository;
 
     @Autowired
     private EntityManager entityManager;
@@ -43,32 +46,34 @@ class MemberRepositoryTest {
 
     @Test
     void saveMember() {
-        Member savedMember = memberRepository.saveAndFlush(
-            new Member("테스터", "tester@example.com", ENCODED_PASSWORD)
+        MemberJpaEntity savedMember = memberRepository.saveAndFlush(
+            new MemberJpaEntity("테스터", "tester@example.com", ENCODED_PASSWORD)
         );
 
         entityManager.clear();
 
-        Member foundMember = memberRepository.findById(savedMember.getId())
+        MemberJpaEntity foundMember = memberRepository.findById(savedMember.getId())
             .orElseThrow();
 
         assertThat(foundMember.getId()).isNotNull();
         assertThat(foundMember.getName()).isEqualTo("테스터");
         assertThat(foundMember.getEmail()).isEqualTo("tester@example.com");
         assertThat(foundMember.getEncodedPassword()).isEqualTo(ENCODED_PASSWORD);
+        assertThat(foundMember.getRole()).isEqualTo("USER");
+        assertThat(foundMember.getStatus()).isEqualTo("ACTIVE");
         assertThat(foundMember.getCreatedAt()).isNotNull();
         assertThat(foundMember.getUpdatedAt()).isNotNull();
     }
 
     @Test
     void findMemberByEmail() {
-        Member savedMember = memberRepository.saveAndFlush(
-            new Member("조회 사용자", "finder@example.com", ENCODED_PASSWORD)
+        MemberJpaEntity savedMember = memberRepository.saveAndFlush(
+            new MemberJpaEntity("조회 사용자", "finder@example.com", ENCODED_PASSWORD)
         );
 
         entityManager.clear();
 
-        Member foundMember = memberRepository.findByEmail("finder@example.com")
+        MemberJpaEntity foundMember = memberRepository.findByEmail("finder@example.com")
             .orElseThrow();
 
         assertThat(foundMember.getId()).isEqualTo(savedMember.getId());
@@ -78,13 +83,13 @@ class MemberRepositoryTest {
     @Test
     void duplicateEmailRejected() {
         memberRepository.saveAndFlush(
-            new Member("기존 사용자", "duplicate@example.com", ENCODED_PASSWORD)
+            new MemberJpaEntity("기존 사용자", "duplicate@example.com", ENCODED_PASSWORD)
         );
 
         DataIntegrityViolationException exception = assertThrows(
             DataIntegrityViolationException.class,
             () -> memberRepository.saveAndFlush(
-                new Member("중복 사용자", "duplicate@example.com", ENCODED_PASSWORD)
+                new MemberJpaEntity("중복 사용자", "duplicate@example.com", ENCODED_PASSWORD)
             )
         );
 
