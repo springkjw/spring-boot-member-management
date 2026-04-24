@@ -19,3 +19,16 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+
+security:
+  jwt:
+    issuer: ${JWT_ISSUER:member-management}
+    secret: ${JWT_SECRET:change-this-development-jwt-secret-change-this-development-jwt-secret}
+    access-token-expiration-seconds: ${JWT_ACCESS_TOKEN_EXPIRATION_SECONDS:900}
+    refresh-token-expiration-seconds: ${JWT_REFRESH_TOKEN_EXPIRATION_SECONDS:1209600}
+  refresh-cookie:
+    name: ${REFRESH_COOKIE_NAME:refresh_token}
+    path: ${REFRESH_COOKIE_PATH:/}
+    secure: ${REFRESH_COOKIE_SECURE:false}
+    http-only: true
+    same-site: ${REFRESH_COOKIE_SAME_SITE:Lax}
